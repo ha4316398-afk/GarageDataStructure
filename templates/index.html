@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Car Repair Management</title></head>
+<body>
+<h1>Car Repair Management System</h1>
+<h2>Add a car</h2>
+<form action="{{ url_for('add_car') }}" method="post">
+    <input name="reg" placeholder="Registration" required>
+    <input name="model" placeholder="Car model" required>
+    <input name="problem" placeholder="Problem" required>
+    <button>Add car</button>
+</form>
+{% if message %}<p>{{ message }}</p>{% endif %}
+<h2>Repair jobs</h2>
+<table border="1">
+<tr><th>Registration</th><th>Model</th><th>Problem</th></tr>
+{% for car in cars %}
+<tr><td>{{ car.reg }}</td><td>{{ car.model }}</td><td>{{ car.problem }}</td></tr>
+{% else %}<tr><td colspan="3">No cars available.</td></tr>{% endfor %}
+</table>
+</body>
+</html>
