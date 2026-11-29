@@ -7,16 +7,18 @@
 <form action="{{ url_for('add_car') }}" method="post">
     <input name="reg" placeholder="Registration" required>
     <input name="model" placeholder="Car model" required>
-    <input name="problem" placeholder="Problem" required>
+    <select name="problem">
+        {% for problem in problems %}<option>{{ problem }}</option>{% endfor %}
+    </select>
     <button>Add car</button>
 </form>
 {% if message %}<p>{{ message }}</p>{% endif %}
 <h2>Repair jobs</h2>
 <table border="1">
-<tr><th>Registration</th><th>Model</th><th>Problem</th></tr>
+<tr><th>Registration</th><th>Model</th><th>Problem</th><th>Suggested checks</th></tr>
 {% for car in cars %}
-<tr><td>{{ car.reg }}</td><td>{{ car.model }}</td><td>{{ car.problem }}</td></tr>
-{% else %}<tr><td colspan="3">No cars available.</td></tr>{% endfor %}
+<tr><td>{{ car.reg }}</td><td>{{ car.model }}</td><td>{{ car.problem }}</td><td>{{ car.suggestion }}</td></tr>
+{% else %}<tr><td colspan="4">No cars available.</td></tr>{% endfor %}
 </table>
 </body>
 </html>

@@ -8,6 +8,15 @@ def home():
     results = cars
     message = request.args.get('message', '')
     return render_template('index.html', cars=results, message=message)
+# A dictionary stores possible checks for each problem.
+suggestions = {
+    'Engine misfire': 'Check spark plugs, ignition coils and fault codes.',
+    'Car not starting': 'Check battery, starter circuit and fault codes.',
+    'Overheating': 'Stop driving. When cold, check coolant level and leaks.',
+    'Brake problem': 'Do not drive until brakes have been inspected.',
+    'Battery problem': 'Test battery condition and charging system.',
+    'Other': 'Inspect the vehicle and carry out diagnostic tests.'
+}
 
 @app.route('/add', methods=['POST'])
 def add_car():
