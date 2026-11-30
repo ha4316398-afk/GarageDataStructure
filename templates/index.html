@@ -13,6 +13,9 @@
     <button>Add car</button>
 </form>
 {% if message %}<p>{{ message }}</p>{% endif %}
+<form action="{{ url_for('home') }}"><input name="search" placeholder="Search registration"><button>Search</button></form>
+<a href="{{ url_for('home') }}">Show all</a>
+<form action="{{ url_for('sort') }}" method="post"><button>Sort cars</button></form>
 <h2>Repair jobs</h2>
 <table border="1">
 <tr><th>Registration</th><th>Model</th><th>Problem</th><th>Suggested checks</th></tr>
@@ -22,3 +25,4 @@
 </table>
 </body>
 </html>
+
