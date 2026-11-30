@@ -1,28 +1,107 @@
+
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><title>Car Repair Management</title></head>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Car Repair Management System</title>
+</head>
+
 <body>
-<h1>Car Repair Management System</h1>
-<h2>Add a car</h2>
-<form action="{{ url_for('add_car') }}" method="post">
-    <input name="reg" placeholder="Registration" required>
-    <input name="model" placeholder="Car model" required>
-    <select name="problem">
-        {% for problem in problems %}<option>{{ problem }}</option>{% endfor %}
-    </select>
-    <button>Add car</button>
-</form>
-{% if message %}<p>{{ message }}</p>{% endif %}
-<form action="{{ url_for('home') }}"><input name="search" placeholder="Search registration"><button>Search</button></form>
-<a href="{{ url_for('home') }}">Show all</a>
-<form action="{{ url_for('sort') }}" method="post"><button>Sort cars</button></form>
-<h2>Repair jobs</h2>
-<table border="1">
-<tr><th>Registration</th><th>Model</th><th>Problem</th><th>Suggested checks</th></tr>
-{% for car in cars %}
-<tr><td>{{ car.reg }}</td><td>{{ car.model }}</td><td>{{ car.problem }}</td><td>{{ car.suggestion }}</td></tr>
-{% else %}<tr><td colspan="4">No cars available.</td></tr>{% endfor %}
-</table>
+
+    <h1>Car Repair Management System</h1>
+
+    <h2>Add a Car</h2>
+
+    <form action="{{ url_for('add_car') }}" method="post">
+
+        <label>Manufacturer:</label>
+
+        <select name="brand" required>
+            {% for brand in brands %}
+                <option value="{{ brand }}">{{ brand }}</option>
+            {% endfor %}
+        </select>
+
+        <input name="reg" placeholder="Registration" required>
+
+        <input name="model" placeholder="Car model" required>
+
+        <select name="problem" required>
+            {% for problem in problems %}
+                <option value="{{ problem }}">{{ problem }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Add Car</button>
+
+    </form>
+
+    <p>{{ message }}</p>
+
+    <hr>
+
+    <h2>Search Car</h2>
+
+    <form action="{{ url_for('home') }}" method="get">
+
+        <select name="brand" required>
+            {% for brand in brands %}
+                <option value="{{ brand }}">{{ brand }}</option>
+            {% endfor %}
+        </select>
+
+        <input name="search" placeholder="Registration" required>
+
+        <button type="submit">Search</button>
+
+    </form>
+
+    <a href="{{ url_for('home') }}">Show All Cars</a>
+
+    <hr>
+
+    <h2>Repair Jobs</h2>
+
+    <form action="{{ url_for('sort') }}" method="post">
+        <button type="submit">Sort Cars</button>
+    </form>
+
+    {% for brand, bucket in cars.items() %}
+
+        <h3>{{ brand }} Cars</h3>
+
+        <table border="1" cellpadding="8">
+
+            <tr>
+                <th>Registration</th>
+                <th>Model</th>
+                <th>Problem</th>
+                <th>Suggested Checks</th>
+            </tr>
+
+            {% for car in bucket %}
+
+                <tr>
+                    <td>{{ car.reg }}</td>
+                    <td>{{ car.model }}</td>
+                    <td>{{ car.problem }}</td>
+                    <td>{{ car.suggestion }}</td>
+                </tr>
+
+            {% else %}
+
+                <tr>
+                    <td colspan="4">No cars available</td>
+                </tr>
+
+            {% endfor %}
+
+        </table>
+
+    {% endfor %}
+
 </body>
+
 </html>
 
