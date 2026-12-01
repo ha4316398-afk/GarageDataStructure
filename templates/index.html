@@ -1,107 +1,74 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Car Repair Management System</title>
 </head>
-
 <body>
-
-    <h1>Car Repair Management System</h1>
-
-    <h2>Add a Car</h2>
-
-    <form action="{{ url_for('add_car') }}" method="post">
-
-        <label>Manufacturer:</label>
-
-        <select name="brand" required>
-            {% for brand in brands %}
-                <option value="{{ brand }}">{{ brand }}</option>
-            {% endfor %}
-        </select>
-
-        <input name="reg" placeholder="Registration" required>
-
-        <input name="model" placeholder="Car model" required>
-
-        <select name="problem" required>
-            {% for problem in problems %}
-                <option value="{{ problem }}">{{ problem }}</option>
-            {% endfor %}
-        </select>
-
-        <button type="submit">Add Car</button>
-
-    </form>
-
-    <p>{{ message }}</p>
-
-    <hr>
-
-    <h2>Search Car</h2>
-
-    <form action="{{ url_for('home') }}" method="get">
-
-        <select name="brand" required>
-            {% for brand in brands %}
-                <option value="{{ brand }}">{{ brand }}</option>
-            {% endfor %}
-        </select>
-
-        <input name="search" placeholder="Registration" required>
-
-        <button type="submit">Search</button>
-
-    </form>
-
-    <a href="{{ url_for('home') }}">Show All Cars</a>
-
-    <hr>
-
-    <h2>Repair Jobs</h2>
-
-    <form action="{{ url_for('sort') }}" method="post">
-        <button type="submit">Sort Cars</button>
-    </form>
-
-    {% for brand, bucket in cars.items() %}
-
-        <h3>{{ brand }} Cars</h3>
-
-        <table border="1" cellpadding="8">
-
-            <tr>
-                <th>Registration</th>
-                <th>Model</th>
-                <th>Problem</th>
-                <th>Suggested Checks</th>
-            </tr>
-
-            {% for car in bucket %}
-
-                <tr>
-                    <td>{{ car.reg }}</td>
-                    <td>{{ car.model }}</td>
-                    <td>{{ car.problem }}</td>
-                    <td>{{ car.suggestion }}</td>
-                </tr>
-
-            {% else %}
-
-                <tr>
-                    <td colspan="4">No cars available</td>
-                </tr>
-
-            {% endfor %}
-
-        </table>
-
-    {% endfor %}
-
+<h1>Car Repair Management System</h1>
+<section>
+<h2>Add a Car</h2>
+<form action="{{ url_for('add_car') }}" method="post">
+    <label>Manufacturer:
+    <select name="brand" required>
+        {% for brand in brands %}
+        <option>{{ brand }}</option>
+        {% endfor %}
+    </select></label>
+    <input name="reg" placeholder="Registration" required>
+    <input name="model" placeholder="Car model" required>
+    <label>Problem:
+    <select name="problem" required>
+        {% for problem in problems %}
+        <option>{{ problem }}</option>
+        {% endfor %}
+    </select></label>
+    <button>Add Car</button>
+</form>
+{% if message %}<p role="status">{{ message }}</p>{% endif %}
+</section>
+<section>
+<h2>Search Car</h2>
+<form action="{{ url_for('home') }}" method="get" class="inline">
+    <select name="brand" required>
+        {% for brand in brands %}
+        <option>{{ brand }}</option>
+        {% endfor %}
+    </select>
+    <input name="search" placeholder="Registration" required>
+    <button>Search</button>
+</form>
+<a href="{{ url_for('home') }}">Show All Cars</a>
+<form action="{{ url_for('sort') }}" method="post" class="inline">
+    <button>Sort Cars</button>
+</form>
+</section>
+<h2>Repair Jobs</h2>
+{% for brand, bucket in cars.items() %}
+<h3>{{ brand }} Cars</h3>
+<section>
+<div class="table-wrap">
+<table border="1" cellpadding="8">
+<tr><th>Registration</th><th>Model</th><th>Problem</th><th>Suggested checks</th><th>Status</th><th>Actions</th></tr>
+{% for car in bucket %}
+<tr>
+<td>{{ car.reg }}</td><td>{{ car.model }}</td><td>{{ car.problem }}</td><td>{{ car.suggestion }}</td><td>{{ car.status }}</td>
+<td>
+{% if car.status == 'Pending' %}
+<form action="{{ url_for('complete_car', brand=brand, reg=car.reg) }}" method="post" class="inline"><button>Complete</button></form>
+{% endif %}
+<form action="{{ url_for('delete_car', brand=brand, reg=car.reg) }}" method="post" class="inline"><button class="delete">Delete</button></form>
+</td>
+</tr>
+{% else %}
+<tr><td colspan="6">No cars available.</td></tr>
+{% endfor %}
+</table>
+</div>
+</section>
+{% endfor %}
+<p>Suggestions are initial checks, not confirmed diagnoses.</p>
 </body>
-
 </html>
-
