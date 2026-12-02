@@ -49,6 +49,14 @@ def sort_cars():
                 if bucket[j]['reg'] > bucket[j + 1]['reg']:
                     bucket[j], bucket[j + 1] = bucket[j + 1], bucket[j]
 
+def read_cost(value):
+    cost = Decimal(value)
+    if not cost.is_finite() or cost < 0 or cost > 1000000:
+        raise ValueError('Invalid cost')
+    if cost != cost.quantize(Decimal('0.01')):
+        raise ValueError('Use no more than two decimal places')
+    return cost
+
 @app.route('/')
 def home():
     message = request.args.get('message', '')
@@ -64,7 +72,7 @@ def home():
             message = 'Car not found.'
     return render_template('index.html', cars=results, brands=cars.keys(),
                            problems=suggestions, message=message)
-
+    
 @app.route('/add', methods=['POST'])
 def add_car():
     brand = request.form.get('brand', '')
@@ -79,8 +87,16 @@ def add_car():
         return redirect(url_for('home', message='Select a valid problem.'))
     if check_duplicate(reg):
         return redirect(url_for('home', message='Car already exists.'))
+    try:
+        parts = read_cost(request.form.get('parts', ''))
+        labour = read_cost(request.form.get('labour', ''))
+    except (InvalidOperation, ValueError):
+        return redirect(url_for('home', message='Enter valid non-negative costs with up to two decimal places.'))
     car = {'reg': reg, 'model': model, 'problem': problem,
            'suggestion': suggestions[problem], 'status': 'Pending'}
+    car['parts'] = f'{parts:.2f}'
+    car['labour'] = f'{labour:.2f}'
+    car['total'] = f'{parts + labour:.2f}'
     cars[brand].append(car)
     return redirect(url_for('home', message='Car added successfully.'))
 
