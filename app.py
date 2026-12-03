@@ -1,4 +1,9 @@
 from flask import Flask, render_template, request, redirect, url_for
+from decimal import Decimal, InvalidOperation
+import json
+import copy
+from pathlib import Path
+from werkzeug.exceptions import HTTPException
 
 app = Flask(__name__)
 
@@ -57,6 +62,52 @@ def read_cost(value):
         raise ValueError('Use no more than two decimal places')
     return cost
 
+file_name = Path(__file__).with_name('cars.json')
+storage_error = ''
+
+# Load the saved manufacturer buckets.
+def load_cars():
+    if not file_name.exists():
+        return
+    with open(file_name, encoding='utf-8') as file:
+        saved = json.load(file)
+    if not isinstance(saved, dict) or set(saved) != set(cars):
+        raise ValueError('Invalid manufacturer buckets')
+    seen = set()
+    for bucket in saved.values():
+        if not isinstance(bucket, list):
+            raise ValueError('Invalid bucket')
+        for car in bucket:
+            required = ['reg', 'model', 'problem', 'suggestion', 'status', 'parts', 'labour', 'total']
+            if not isinstance(car, dict) or any(not isinstance(car.get(key), str) for key in required):
+                raise ValueError('Invalid car record')
+            if not car['reg'].isalnum() or car['reg'] != car['reg'].upper() or car['reg'] in seen:
+                raise ValueError('Invalid or duplicate registration')
+            if car['status'] not in ['Pending', 'Completed'] or car['problem'] not in suggestions:
+                raise ValueError('Invalid repair record')
+            if read_cost(car['parts']) + read_cost(car['labour']) != Decimal(car['total']):
+                raise ValueError('Invalid total')
+            seen.add(car['reg'])
+    cars.update(saved)
+
+try:
+    load_cars()
+except (OSError, ValueError, InvalidOperation):
+    storage_error = 'Cannot read cars.json. Restore the file and restart. No records will be overwritten.'
+
+# Save to a temporary file first to protect existing records.
+def save_changes(previous_cars, message):
+    try:
+        temporary_file = file_name.with_suffix('.tmp')
+        with open(temporary_file, 'w', encoding='utf-8') as file:
+            json.dump(cars, file, indent=4)
+        temporary_file.replace(file_name)
+    except OSError:
+        cars.clear()
+        cars.update(previous_cars)
+        return redirect(url_for('home', message='Could not save records. No changes saved.'))
+    return redirect(url_for('home', message=message))
+
 @app.route('/')
 def home():
     message = request.args.get('message', '')
@@ -70,11 +121,15 @@ def home():
         else:
             results = {}
             message = 'Car not found.'
+    if storage_error:
+        message = storage_error
     return render_template('index.html', cars=results, brands=cars.keys(),
                            problems=suggestions, message=message)
-    
+
 @app.route('/add', methods=['POST'])
 def add_car():
+    if storage_error:
+        return redirect(url_for('home'))
     brand = request.form.get('brand', '')
     reg = request.form.get('reg', '').replace(' ', '').upper()
     model = request.form.get('model', '').strip()
@@ -97,29 +152,48 @@ def add_car():
     car['parts'] = f'{parts:.2f}'
     car['labour'] = f'{labour:.2f}'
     car['total'] = f'{parts + labour:.2f}'
+    previous_cars = copy.deepcopy(cars)
     cars[brand].append(car)
-    return redirect(url_for('home', message='Car added successfully.'))
+    return save_changes(previous_cars, 'Car added successfully.')
 
 @app.route('/complete/<brand>/<reg>', methods=['POST'])
 def complete_car(brand, reg):
+    if storage_error:
+        return redirect(url_for('home'))
     car = search_car(brand, reg)
     if not car:
         return redirect(url_for('home', message='Car not found.'))
+    previous_cars = copy.deepcopy(cars)
     car['status'] = 'Completed'
-    return redirect(url_for('home', message='Repair completed.'))
+    return save_changes(previous_cars, 'Repair completed.')
 
 @app.route('/delete/<brand>/<reg>', methods=['POST'])
 def delete_car(brand, reg):
+    if storage_error:
+        return redirect(url_for('home'))
     car = search_car(brand, reg)
     if not car:
         return redirect(url_for('home', message='Car not found.'))
+    previous_cars = copy.deepcopy(cars)
     cars[brand].remove(car)
-    return redirect(url_for('home', message='Car deleted.'))
+    return save_changes(previous_cars, 'Car deleted.')
 
 @app.route('/sort', methods=['POST'])
 def sort():
+    if storage_error:
+        return redirect(url_for('home'))
+    previous_cars = copy.deepcopy(cars)
     sort_cars()
-    return redirect(url_for('home', message='Cars sorted successfully.'))
+    return save_changes(previous_cars, 'Cars sorted successfully.')
+
+@app.errorhandler(HTTPException)
+def http_error(error):
+    return render_template('error.html', message=error.description), error.code
+
+@app.errorhandler(Exception)
+def unexpected_error(error):
+    app.logger.exception('Unexpected error')
+    return render_template('error.html', message='Something went wrong. Check the Python terminal.'), 500
 
 if __name__ == '__main__':
     app.run()

@@ -55,6 +55,7 @@
 {% for car in bucket %}
 <tr>
 <td>{{ car.reg }}</td><td>{{ car.model }}</td><td>{{ car.problem }}</td><td>{{ car.suggestion }}</td><td>{{ car.status }}</td>
+<td>£{{ car.parts }}</td><td>£{{ car.labour }}</td><td>£{{ car.total }}</td>
 <td>
 {% if car.status == 'Pending' %}
 <form action="{{ url_for('complete_car', brand=brand, reg=car.reg) }}" method="post" class="inline"><button>Complete</button></form>
